@@ -1,7 +1,8 @@
-import { Text, View } from "react-native";
-import { use, useEffect } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { useState, useEffect } from "react";
 
 export default function Index() {
+  const [results, setResults] = useState<any[]>([]);
   useEffect(() => {
     console.log("Entre en pantalla");
     getPokemons();
@@ -14,15 +15,18 @@ export default function Index() {
     });
     console.log(response);
     const data = await response.json();
+    setResults(data.results);
     console.log(data);
   };
   return (
-    <View
+    <ScrollView
       style={{
         
       }}
     >
-      <Text>Edit app/index.tsx to edit this screen.</Text>
-    </View>
+      {results.map((pokemon) => (
+        <Text key={pokemon.name}>{pokemon.name}</Text>
+      ))}
+    </ScrollView>
   );
 }

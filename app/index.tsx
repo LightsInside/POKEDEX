@@ -1,8 +1,14 @@
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View, StyleSheet } from "react-native";
 import { useState, useEffect } from "react";
+import PokemonCard from "../components/PokemonCard";
+interface Pokemon {
+  name: string;
+  url: string;
+}
 
 export default function Index() {
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<Pokemon[]>([]);
+
   useEffect(() => {
     console.log("Entre en pantalla");
     getPokemons();
@@ -10,23 +16,39 @@ export default function Index() {
 
   const getPokemons = async () => {
     const URL = "https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0";
-    const response = await fetch(URL, {
-      method: "GET",
-    });
-    console.log(response);
-    const data = await response.json();
-    setResults(data.results);
-    console.log(data);
+    try {
+      const response = await fetch(URL, {
+        method: "GET",
+      });
+      const data = await response.json();
+      //const resultadosOrdenados = data.results.sort((a: Pokemon, b: Pokemon) => {
+        //return a.name.localeCompare(b.name);
+      //});
+
+      setResults(data.results);
+    } catch (e) {
+      console.error("Error al obtener pokemons:", e);
+    }
   };
-  return (
-    <ScrollView
-      style={{
-        
-      }}
-    >
-      {results.map((pokemon) => (
-        <Text key={pokemon.name}>{pokemon.name}</Text>
-      ))}
-    </ScrollView>
+return (
+    <View style={styles.container}>
+      <ScrollView>
+        {results.map((pokemon) => { 
+          return (
+            <PokemonCard 
+              key={pokemon.name} 
+              name={pokemon.name}
+              imageUrl={pokemon.url}
+            />
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingTop: 50, 
+  }
+});
